@@ -1,10 +1,16 @@
-"""Train and evaluate a baseline classifier on scikit-learn's breast cancer data."""
+"""Tune and evaluate a classifier on scikit-learn's breast cancer data."""
 
 from sklearn.datasets import load_breast_cancer
 from sklearn.linear_model import LogisticRegression
-from sklearn.metrics import accuracy_score, classification_report, confusion_matrix
-from sklearn.model_selection import train_test_split
-from sklearn.pipeline import make_pipeline
+from sklearn.metrics import (
+    accuracy_score,
+    classification_report,
+    confusion_matrix,
+    make_scorer,
+    recall_score,
+)
+from sklearn.model_selection import GridSearchCV, StratifiedKFold, train_test_split
+from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import StandardScaler
 
 
@@ -27,13 +33,27 @@ def main() -> None:
         stratify=target,
     )
 
-    model = make_pipeline(
-        StandardScaler(),
-        LogisticRegression(max_iter=1_000, random_state=42),
+    pipeline = Pipeline(
+        [
+            ("scale", StandardScaler()),
+            ("classifier", LogisticRegression(max_iter=1_000, random_state=42)),
+        ]
     )
-    model.fit(X_train, y_train)
-    predictions = model.predict(X_test)
+    cv = StratifiedKFold(n_splits=5, shuffle=True, random_state=42)
+    malignant_recall = make_scorer(recall_score, pos_label=0)
+    search = GridSearchCV(
+        estimator=pipeline,
+        param_grid={"classifier__C": [0.01, 0.1, 1, 10, 100]},
+        scoring=malignant_recall,
+        cv=cv,
+        refit=True,
+    )
+    search.fit(X_train, y_train)
+    predictions = search.predict(X_test)
 
+    print("\nTraining-only cross-validation:")
+    print(f"  Selection metric (malignant recall): {search.best_score_:.3f}")
+    print(f"  Selected regularization C: {search.best_params_['classifier__C']}")
     print(f"\nHeld-out accuracy: {accuracy_score(y_test, predictions):.3f}")
     print("\nClassification report:")
     print(

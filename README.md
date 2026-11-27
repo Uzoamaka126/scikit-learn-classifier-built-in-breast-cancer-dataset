@@ -25,15 +25,15 @@ Run the classifier from the repository root:
 python src/classifier.py
 ```
 
-The script loads the built-in dataset, makes a stratified train/test split with a fixed random seed, fits scaling and logistic regression in a pipeline, and prints held-out evaluation metrics. No external data files are needed.
+The script loads the built-in dataset, makes a stratified train/test split with a fixed random seed, tunes logistic regression regularization with five-fold cross-validation on the training split, then evaluates the selected pipeline once on the held-out test split. It selects using malignant-class recall and prints that cross-validation score, the selected setting, and held-out evaluation metrics. No external data files are needed.
 
 ## Suggested workflow
 
 1. Inspect the sample count, feature count, class labels, and class balance.
 2. Split the data with stratification and a fixed seed.
-3. Fit a baseline model, such as scaled logistic regression, using a scikit-learn `Pipeline`.
-4. Report accuracy, precision, recall, F1, and a confusion matrix on the held-out test set.
-5. Keep any model selection or tuning within the training data; reserve the test set for final evaluation.
+3. Keep scaling inside a scikit-learn `Pipeline` so it is fit separately within each training fold.
+4. Select logistic regression regularization using five-fold cross-validation on the training split, with malignant recall as the selection metric.
+5. Evaluate the selected pipeline once on the held-out test set and report accuracy, precision, recall, F1, and a confusion matrix.
 
 ## Leakage note for GDC case data
 

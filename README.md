@@ -1,8 +1,8 @@
 # Breast Cancer Classifier (scikit-learn)
 
-A small, reproducible classification example using scikit-learn's built-in Wisconsin Diagnostic Breast Cancer dataset. The project is intended for learning about a basic classification workflow: inspect the data, split it into training and test sets, fit a model, and report held-out metrics.
+A small, reproducible classification example using scikit-learn's built-in Wisconsin Diagnostic Breast Cancer dataset. A simple foray into learning about a basic classification workflow: inspect the data, split it into training and test sets, fit a model, and report held-out metrics.
 
-This dataset is bundled with scikit-learn, so running the example does not require downloading patient data. It is a teaching example, not a clinical tool and not an analysis of GDC data.
+This dataset is bundled with scikit-learn, so running the example does not require downloading patient data.
 
 ## Setup
 
